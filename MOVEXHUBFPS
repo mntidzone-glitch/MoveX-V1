@@ -1,0 +1,180 @@
+-- [[ MoveXhub VIP : HARDCORE OPTIMIZE EDITION ]] --
+local CoreGui = game:GetService("CoreGui")
+local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local Lighting = game:GetService("Lighting")
+
+if CoreGui:FindFirstChild("MoveXhub_Ultimate") then CoreGui.MoveXhub_Ultimate:Destroy() end
+
+local ScreenGui = Instance.new("ScreenGui", CoreGui)
+ScreenGui.Name = "MoveXhub_Ultimate"
+
+-- Folder เก็บของกันหาย
+local CacheFolder = Instance.new("Folder", game:GetService("RobloxReplicatedStorage"))
+CacheFolder.Name = "MoveX_Cache_VIP"
+
+local function MakeDraggable(frame, handle)
+    local dragging, input, startPos, dragStart
+    handle.InputBegan:Connect(function(i)
+        if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
+            dragging = true dragStart = i.Position startPos = frame.Position
+        end
+    end)
+    UserInputService.InputChanged:Connect(function(i)
+        if dragging and (i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch) then
+            local delta = input and (i.Position - dragStart) or (i.Position - dragStart)
+            TweenService:Create(frame, TweenInfo.new(0.1), {Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)}):Play()
+        end
+    end)
+    UserInputService.InputEnded:Connect(function() dragging = false end)
+end
+
+-- [1] วงกลมพับจอ (Fixed Color Loop)
+local Toggle = Instance.new("TextButton", ScreenGui)
+Toggle.Size = UDim2.new(0, 85, 0, 85)
+Toggle.Position = UDim2.new(0.02, 0, 0.45, 0)
+Toggle.BackgroundColor3 = Color3.fromRGB(5, 5, 5)
+Toggle.Text = "MoveXhub"
+Toggle.Font = Enum.Font.SciFi
+Toggle.TextSize = 14
+Toggle.Visible = false
+Instance.new("UICorner", Toggle).CornerRadius = UDim.new(1, 0)
+local tStroke = Instance.new("UIStroke", Toggle)
+tStroke.Color = Color3.fromRGB(255, 0, 0)
+tStroke.Thickness = 2
+MakeDraggable(Toggle, Toggle)
+
+-- Loop สีขาวสลับแดง
+task.spawn(function()
+    while true do
+        TweenService:Create(Toggle, TweenInfo.new(0.8), {TextColor3 = Color3.fromRGB(255, 255, 255)}):Play()
+        TweenService:Create(tStroke, TweenInfo.new(0.8), {Color = Color3.fromRGB(255, 255, 255)}):Play()
+        task.wait(0.8)
+        TweenService:Create(Toggle, TweenInfo.new(0.8), {TextColor3 = Color3.fromRGB(255, 0, 0)}):Play()
+        TweenService:Create(tStroke, TweenInfo.new(0.8), {Color = Color3.fromRGB(255, 0, 0)}):Play()
+        task.wait(0.8)
+    end
+end)
+
+-- [2] หน้าต่างหลัก
+local Main = Instance.new("Frame", ScreenGui)
+Main.Size = UDim2.new(0, 360, 0, 240)
+Main.Position = UDim2.new(0.5, -180, 0.5, -120)
+Main.BackgroundColor3 = Color3.fromRGB(10, 10, 10)
+Instance.new("UICorner", Main).CornerRadius = UDim.new(0, 15)
+local mStroke = Instance.new("UIStroke", Main)
+mStroke.Color = Color3.fromRGB(255, 0, 0)
+mStroke.Thickness = 2
+MakeDraggable(Main, Main)
+
+-- Header
+local Head = Instance.new("Frame", Main)
+Head.Size = UDim2.new(1, 0, 0, 50)
+Head.BackgroundTransparency = 1
+local Title = Instance.new("TextLabel", Head)
+Title.Size = UDim2.new(1, 0, 1, 0); Title.Text = "MOVEXHUB VIP"; Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.Font = Enum.Font.SciFi; Title.TextSize = 22; Title.BackgroundTransparency = 1
+Instance.new("UIStroke", Title).Color = Color3.fromRGB(255, 0, 0)
+
+local CloseBtn = Instance.new("TextButton", Head)
+CloseBtn.Size = UDim2.new(0, 35, 0, 35); CloseBtn.Position = UDim2.new(1, -40, 0, 8)
+CloseBtn.Text = "X"; CloseBtn.TextColor3 = Color3.fromRGB(255, 0, 0); CloseBtn.BackgroundTransparency = 1
+CloseBtn.Font = Enum.Font.GothamBold; CloseBtn.TextSize = 20
+
+local MinBtn = Instance.new("TextButton", Head)
+MinBtn.Size = UDim2.new(0, 35, 0, 35); MinBtn.Position = UDim2.new(1, -75, 0, 8)
+MinBtn.Text = "-"; MinBtn.TextColor3 = Color3.fromRGB(150, 150, 150); MinBtn.BackgroundTransparency = 1
+MinBtn.Font = Enum.Font.GothamBold; MinBtn.TextSize = 30
+
+-- Container
+local Container = Instance.new("Frame", Main)
+Container.Position = UDim2.new(0, 10, 0, 60); Container.Size = UDim2.new(1, -20, 1, -70); Container.BackgroundTransparency = 1
+Instance.new("UIListLayout", Container).Padding = UDim.new(0, 12)
+
+-- [ ฟังก์ชันสร้าง Switch ]
+local function CreateSwitch(text, callback)
+    local frame = Instance.new("Frame", Container)
+    frame.Size = UDim2.new(1, 0, 0, 55); frame.BackgroundColor3 = Color3.fromRGB(18, 18, 18)
+    Instance.new("UICorner", frame)
+    local label = Instance.new("TextLabel", frame)
+    label.Size = UDim2.new(0.7, 0, 1, 0); label.Position = UDim2.new(0, 15, 0, 0); label.BackgroundTransparency = 1
+    label.Text = text; label.TextColor3 = Color3.fromRGB(255, 255, 255); label.Font = Enum.Font.SciFi; label.TextSize = 16; label.TextXAlignment = "Left"
+    local swBack = Instance.new("TextButton", frame)
+    swBack.Size = UDim2.new(0, 55, 0, 28); swBack.Position = UDim2.new(1, -70, 0.5, -14); swBack.BackgroundColor3 = Color3.fromRGB(40, 40, 40); swBack.Text = ""
+    Instance.new("UICorner", swBack).CornerRadius = UDim.new(1, 0)
+    local swDot = Instance.new("Frame", swBack)
+    swDot.Size = UDim2.new(0, 22, 0, 22); swDot.Position = UDim2.new(0, 3, 0.5, -11); swDot.BackgroundColor3 = Color3.fromRGB(255, 255, 255); Instance.new("UICorner", swDot).CornerRadius = UDim.new(1, 0)
+    local active = false
+    swBack.MouseButton1Click:Connect(function()
+        active = not active
+        TweenService:Create(swBack, TweenInfo.new(0.3), {BackgroundColor3 = active and Color3.fromRGB(255, 0, 0) or Color3.fromRGB(40, 40, 40)}):Play()
+        TweenService:Create(swDot, TweenInfo.new(0.3), {Position = active and UDim2.new(1, -25, 0.5, -11) or UDim2.new(0, 3, 0.5, -11)}):Play()
+        callback(active)
+    end)
+end
+
+-- [3] FPS ESP (ซ้ายบน)
+local FpsLabel = Instance.new("TextLabel", ScreenGui)
+FpsLabel.Position = UDim2.new(0, 15, 0, 15); FpsLabel.Size = UDim2.new(0, 200, 0, 50); FpsLabel.BackgroundTransparency = 1
+FpsLabel.TextColor3 = Color3.fromRGB(255, 255, 255); FpsLabel.Font = Enum.Font.Bangers; FpsLabel.TextSize = 50; FpsLabel.TextXAlignment = "Left"; FpsLabel.Visible = false
+Instance.new("UIStroke", FpsLabel).Thickness = 3
+
+local lastUpdate = 0
+RunService.RenderStepped:Connect(function(dt)
+    if FpsLabel.Visible and tick() - lastUpdate >= 0.5 then
+        local fps = math.floor(1/dt)
+        FpsLabel.Text = "FPS: "..fps
+        FpsLabel.TextColor3 = (fps >= 55 and Color3.new(0,1,0)) or (fps >= 30 and Color3.new(1,0.7,0)) or Color3.new(1,0,0)
+        lastUpdate = tick()
+    end
+end)
+
+-- [[ HARDCORE OPTIMIZE LOGIC ]] --
+local Backup = {}
+
+CreateSwitch("ULTRA BOOST (FIX LAG)", function(state)
+    if state then
+        -- 1. ปรับ Lighting ให้ต่ำสุด (ตัวทำแลคหลัก)
+        Backup.Shadows = Lighting.GlobalShadows
+        Backup.Fog = Lighting.FogEnd
+        Lighting.GlobalShadows = false
+        Lighting.FogEnd = 9e9
+        settings().Rendering.QualityLevel = 1
+        
+        -- 2. ลบ Material และ Texture ทั้งหมด
+        for _, v in pairs(game:GetDescendants()) do
+            if v:IsA("BasePart") then
+                Backup[v] = {Mat = v.Material, Col = v.Color}
+                v.Material = Enum.Material.SmoothPlastic
+                v.Color = Color3.fromRGB(130, 130, 130)
+            elseif v:IsA("Texture") or v:IsA("Decal") or v:IsA("Shirt") or v:IsA("Pants") or v:IsA("ParticleEmitter") or v:IsA("Trail") then
+                Backup[v] = v.Parent
+                v.Parent = CacheFolder
+            end
+        end
+    else
+        -- คืนค่า
+        Lighting.GlobalShadows = Backup.Shadows or true
+        Lighting.FogEnd = Backup.Fog or 1000
+        for v, data in pairs(Backup) do
+            if typeof(v) == "Instance" then
+                if v:IsA("BasePart") then
+                    v.Material = data.Mat
+                    v.Color = data.Col
+                else
+                    v.Parent = data
+                end
+            end
+        end
+        Backup = {}
+    end
+end)
+
+CreateSwitch("SHOW BIG FPS (LEFT)", function(state)
+    FpsLabel.Visible = state
+end)
+
+MinBtn.MouseButton1Click:Connect(function() Main.Visible = false; Toggle.Visible = true end)
+Toggle.MouseButton1Click:Connect(function() Toggle.Visible = false; Main.Visible = true end)
+CloseBtn.MouseButton1Click:Connect(function() ScreenGui:Destroy() end)
